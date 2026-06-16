@@ -1,0 +1,70 @@
+import { Injectable, NotFoundException, ForbiddenException } from '@nestjs/common';
+import { PrismaService } from '../prisma/prisma.service';
+import { CreateCourseDto } from './dto/create-course.dto';
+import { UpdateCourseDto } from './dto/update-course.dto';
+
+@Injectable()
+export class CoursesService {
+  constructor(private prisma: PrismaService) {}
+
+  async create(dto: CreateCourseDto, authorId: number) {
+    const newCourse = await this.prisma.course.create({
+      data: {
+        title: dto.title,
+        description: dto.description,
+        authorId,
+      },
+    });
+
+    return newCourse;
+  }
+
+  findAll() {
+    return this.prisma.course.findMany({
+      include: { author: { select: { id: true, name: true, email: true } } },
+      orderBy: { createdAt: 'desc' },
+    });
+  }
+
+  async findOne(id: number) {
+    const course = await this.prisma.course.findUnique({
+      where: { id },
+      include: {
+        author: { select: { id: true, name: true, email: true } },
+        lessons: { orderBy: { order: 'asc' } },
+      },
+    });
+
+    if (!course) throw new NotFoundException('Course not found');
+
+    return course;
+  }
+
+  async update(id: number, dto: UpdateCourseDto, requesterId: number) {
+    const course = await this.prisma.course.findUnique({ where: { id } });
+
+    if (!course) throw new NotFoundException('Course not found');
+
+    // only the author can edit their own course
+    if (course.authorId !== requesterId) {
+      throw new ForbiddenException('You do not have permission to edit this course');
+    }
+
+    return this.prisma.course.update({
+      where: { id },
+      data: dto,
+    });
+  }
+
+  async remove(id: number, requesterId: number) {
+    const course = await this.prisma.course.findUnique({ where: { id } });
+
+    if (!course) throw new NotFoundException('Course not found');
+
+    if (course.authorId !== requesterId) {
+      throw new ForbiddenException('You do not have permission to delete this course');
+    }
+
+    await this.prisma.course.delete({ where: { id } });
+  }
+}

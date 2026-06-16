@@ -1,0 +1,51 @@
+import {
+  Controller,
+  Get,
+  Post,
+  Patch,
+  Delete,
+  Body,
+  Param,
+  ParseIntPipe,
+  UseGuards,
+  HttpCode,
+  HttpStatus,
+} from '@nestjs/common';
+import { LessonsService } from './lessons.service';
+import { CreateLessonDto } from './dto/create-lesson.dto';
+import { UpdateLessonDto } from './dto/update-lesson.dto';
+import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+
+@Controller('lessons')
+export class LessonsController {
+  constructor(private lessonsService: LessonsService) {}
+
+  @UseGuards(JwtAuthGuard)
+  @Post()
+  create(@Body() dto: CreateLessonDto) {
+    return this.lessonsService.create(dto);
+  }
+
+  @Get('course/:courseId')
+  findByCourse(@Param('courseId', ParseIntPipe) courseId: number) {
+    return this.lessonsService.findByCourse(courseId);
+  }
+
+  @Get(':id')
+  findOne(@Param('id', ParseIntPipe) id: number) {
+    return this.lessonsService.findOne(id);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Patch(':id')
+  update(@Param('id', ParseIntPipe) id: number, @Body() dto: UpdateLessonDto) {
+    return this.lessonsService.update(id, dto);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Delete(':id')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  remove(@Param('id', ParseIntPipe) id: number) {
+    return this.lessonsService.remove(id);
+  }
+}
