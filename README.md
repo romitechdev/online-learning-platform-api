@@ -346,3 +346,7 @@ npm run test:e2e
 ```
 
 > **Note:** E2E tests use the same database as `.env`. Ensure the database is running before executing tests.
+
+<!-- last-updated -->
+_Last updated: 2026-09-05_
+
