@@ -1,0 +1,62 @@
+import { ForbiddenException, NotFoundException } from '@nestjs/common';
+import { CoursesService } from './courses.service';
+
+// Avoid loading the generated Prisma client in unit tests.
+jest.mock('../prisma/prisma.service', () => ({
+  PrismaService: class {},
+}));
+
+describe('CoursesService', () => {
+  const prisma = {
+    course: {
+      create: jest.fn(),
+      findMany: jest.fn(),
+      findUnique: jest.fn(),
+      update: jest.fn(),
+      delete: jest.fn(),
+    },
+  };
+
+  const service = new CoursesService(prisma as never);
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it('creates a course owned by the author', async () => {
+    prisma.course.create.mockResolvedValue({ id: 1, title: 'NestJS' });
+
+    await expect(
+      service.create({ title: 'NestJS' }, 7),
+    ).resolves.toEqual({ id: 1, title: 'NestJS' });
+    expect(prisma.course.create).toHaveBeenCalledWith({
+      data: { title: 'NestJS', description: undefined, authorId: 7 },
+    });
+  });
+
+  it('throws NotFoundException when the course does not exist', async () => {
+    prisma.course.findUnique.mockResolvedValue(null);
+
+    await expect(service.findOne(99)).rejects.toBeInstanceOf(
+      NotFoundException,
+    );
+  });
+
+  it('rejects updates from someone who is not the author', async () => {
+    prisma.course.findUnique.mockResolvedValue({ id: 1, authorId: 7 });
+
+    await expect(
+      service.update(1, { title: 'Baru' }, 8),
+    ).rejects.toBeInstanceOf(ForbiddenException);
+    expect(prisma.course.update).not.toHaveBeenCalled();
+  });
+
+  it('rejects deletes from someone who is not the author', async () => {
+    prisma.course.findUnique.mockResolvedValue({ id: 1, authorId: 7 });
+
+    await expect(service.remove(1, 8)).rejects.toBeInstanceOf(
+      ForbiddenException,
+    );
+    expect(prisma.course.delete).not.toHaveBeenCalled();
+  });
+});
