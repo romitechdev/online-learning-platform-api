@@ -1,13 +1,15 @@
-import { IsString, IsInt, IsOptional, Min, IsNotEmpty } from 'class-validator';
+import { IsString, IsInt, IsOptional, Min, IsNotEmpty, MaxLength } from 'class-validator';
 import { Type } from 'class-transformer';
 
 export class CreateLessonDto {
   @IsString()
   @IsNotEmpty()
+  @MaxLength(200)
   title: string;
 
   @IsString()
   @IsNotEmpty()
+  @MaxLength(10000)
   content: string;
 
   @IsInt()
