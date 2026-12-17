@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  BadRequestException,
+} from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateLessonDto } from './dto/create-lesson.dto';
 import { UpdateLessonDto } from './dto/update-lesson.dto';
@@ -13,7 +17,9 @@ export class LessonsService {
     });
 
     if (!courseExists) {
-      throw new BadRequestException(`Course with id ${dto.courseId} does not exist`);
+      throw new BadRequestException(
+        `Course with id ${dto.courseId} does not exist`,
+      );
     }
 
     return this.prisma.lesson.create({

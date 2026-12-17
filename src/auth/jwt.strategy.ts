@@ -13,7 +13,8 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     super({
       jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
       ignoreExpiration: false,
-      secretOrKey: process.env.JWT_SECRET ?? 'fallback-secret-set-JWT_SECRET-in-env',
+      secretOrKey:
+        process.env.JWT_SECRET ?? 'fallback-secret-set-JWT_SECRET-in-env',
     });
   }
 

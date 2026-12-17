@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException, ForbiddenException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  ForbiddenException,
+} from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateCourseDto } from './dto/create-course.dto';
 import { UpdateCourseDto } from './dto/update-course.dto';
@@ -47,7 +51,9 @@ export class CoursesService {
 
     // only the author can edit their own course
     if (course.authorId !== requesterId) {
-      throw new ForbiddenException('You do not have permission to edit this course');
+      throw new ForbiddenException(
+        'You do not have permission to edit this course',
+      );
     }
 
     return this.prisma.course.update({
@@ -62,7 +68,9 @@ export class CoursesService {
     if (!course) throw new NotFoundException('Course not found');
 
     if (course.authorId !== requesterId) {
-      throw new ForbiddenException('You do not have permission to delete this course');
+      throw new ForbiddenException(
+        'You do not have permission to delete this course',
+      );
     }
 
     await this.prisma.course.delete({ where: { id } });

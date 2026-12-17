@@ -26,9 +26,10 @@ describe('CoursesService', () => {
   it('creates a course owned by the author', async () => {
     prisma.course.create.mockResolvedValue({ id: 1, title: 'NestJS' });
 
-    await expect(
-      service.create({ title: 'NestJS' }, 7),
-    ).resolves.toEqual({ id: 1, title: 'NestJS' });
+    await expect(service.create({ title: 'NestJS' }, 7)).resolves.toEqual({
+      id: 1,
+      title: 'NestJS',
+    });
     expect(prisma.course.create).toHaveBeenCalledWith({
       data: { title: 'NestJS', description: undefined, authorId: 7 },
     });
@@ -37,9 +38,7 @@ describe('CoursesService', () => {
   it('throws NotFoundException when the course does not exist', async () => {
     prisma.course.findUnique.mockResolvedValue(null);
 
-    await expect(service.findOne(99)).rejects.toBeInstanceOf(
-      NotFoundException,
-    );
+    await expect(service.findOne(99)).rejects.toBeInstanceOf(NotFoundException);
   });
 
   it('rejects updates from someone who is not the author', async () => {

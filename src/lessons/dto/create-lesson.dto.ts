@@ -1,4 +1,11 @@
-import { IsString, IsInt, IsOptional, Min, IsNotEmpty, MaxLength } from 'class-validator';
+import {
+  IsString,
+  IsInt,
+  IsOptional,
+  Min,
+  IsNotEmpty,
+  MaxLength,
+} from 'class-validator';
 import { Type } from 'class-transformer';
 
 export class CreateLessonDto {
