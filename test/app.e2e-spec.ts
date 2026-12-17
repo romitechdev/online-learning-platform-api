@@ -5,6 +5,15 @@ import request from 'supertest';
 import { App } from 'supertest/types';
 import { AppModule } from '../src/app.module';
 
+interface AuthResponse {
+  accessToken: string;
+}
+
+interface CourseResponse {
+  id: number;
+  title: string;
+}
+
 describe('ScholarNest API (e2e)', () => {
   let app: INestApplication<App>;
   let jwtToken: string;
@@ -16,7 +25,11 @@ describe('ScholarNest API (e2e)', () => {
 
     app = moduleFixture.createNestApplication();
     app.useGlobalPipes(
-      new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }),
+      new ValidationPipe({
+        whitelist: true,
+        forbidNonWhitelisted: true,
+        transform: true,
+      }),
     );
 
     await app.init();
@@ -39,8 +52,9 @@ describe('ScholarNest API (e2e)', () => {
         .send(testUser)
         .expect(201);
 
-      expect(res.body).toHaveProperty('accessToken');
-      expect(typeof res.body.accessToken).toBe('string');
+      const body = res.body as AuthResponse;
+      expect(body).toHaveProperty('accessToken');
+      expect(typeof body.accessToken).toBe('string');
     });
 
     it('POST /auth/login — returns a token with valid credentials', async () => {
@@ -49,8 +63,9 @@ describe('ScholarNest API (e2e)', () => {
         .send({ email: testUser.email, password: testUser.password })
         .expect(200);
 
-      expect(res.body).toHaveProperty('accessToken');
-      jwtToken = res.body.accessToken;
+      const body = res.body as AuthResponse;
+      expect(body).toHaveProperty('accessToken');
+      jwtToken = body.accessToken;
     });
 
     it('POST /auth/login — returns 401 with wrong password', async () => {
@@ -69,8 +84,9 @@ describe('ScholarNest API (e2e)', () => {
         .send({ title: 'Intro to NestJS', description: 'A beginner course' })
         .expect(201);
 
-      expect(res.body).toHaveProperty('id');
-      expect(res.body.title).toBe('Intro to NestJS');
+      const body = res.body as CourseResponse;
+      expect(body).toHaveProperty('id');
+      expect(body.title).toBe('Intro to NestJS');
     });
 
     it('POST /courses — returns 401 when no token is provided', async () => {
@@ -81,7 +97,9 @@ describe('ScholarNest API (e2e)', () => {
     });
 
     it('GET /courses — returns list of courses without auth', async () => {
-      const res = await request(app.getHttpServer()).get('/courses').expect(200);
+      const res = await request(app.getHttpServer())
+        .get('/courses')
+        .expect(200);
 
       expect(Array.isArray(res.body)).toBe(true);
     });
