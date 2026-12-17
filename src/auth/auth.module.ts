@@ -10,7 +10,9 @@ import { JwtStrategy } from './jwt.strategy';
     PassportModule,
     JwtModule.register({
       secret: process.env.JWT_SECRET ?? 'fallback-secret-set-JWT_SECRET-in-env',
-      signOptions: { expiresIn: (process.env.JWT_EXPIRES_IN ?? '7d') as any },
+      signOptions: {
+        expiresIn: (process.env.JWT_EXPIRES_IN ?? '7d') as '7d',
+      },
     }),
   ],
   providers: [AuthService, JwtStrategy],

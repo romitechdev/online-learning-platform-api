@@ -16,6 +16,7 @@ import { CoursesService } from './courses.service';
 import { CreateCourseDto } from './dto/create-course.dto';
 import { UpdateCourseDto } from './dto/update-course.dto';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+import type { AuthenticatedRequest } from '../auth/authenticated-request';
 
 @Controller('courses')
 export class CoursesController {
@@ -23,7 +24,7 @@ export class CoursesController {
 
   @UseGuards(JwtAuthGuard)
   @Post()
-  create(@Body() dto: CreateCourseDto, @Request() req) {
+  create(@Body() dto: CreateCourseDto, @Request() req: AuthenticatedRequest) {
     return this.coursesService.create(dto, req.user.id);
   }
 
@@ -42,7 +43,7 @@ export class CoursesController {
   update(
     @Param('id', ParseIntPipe) id: number,
     @Body() dto: UpdateCourseDto,
-    @Request() req,
+    @Request() req: AuthenticatedRequest,
   ) {
     return this.coursesService.update(id, dto, req.user.id);
   }
@@ -50,7 +51,7 @@ export class CoursesController {
   @UseGuards(JwtAuthGuard)
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
-  remove(@Param('id', ParseIntPipe) id: number, @Request() req) {
+  remove(@Param('id', ParseIntPipe) id: number, @Request() req: AuthenticatedRequest) {
     return this.coursesService.remove(id, req.user.id);
   }
 }
