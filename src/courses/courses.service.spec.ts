@@ -35,6 +35,21 @@ describe('CoursesService', () => {
     });
   });
 
+  it('paginates and searches courses by title', async () => {
+    prisma.course.findMany.mockResolvedValue([{ id: 5 }]);
+
+    await expect(
+      service.findAll({ page: 2, limit: 10, search: ' nest ' }),
+    ).resolves.toEqual([{ id: 5 }]);
+    expect(prisma.course.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { title: { contains: 'nest', mode: 'insensitive' } },
+        skip: 10,
+        take: 10,
+      }),
+    );
+  });
+
   it('throws NotFoundException when the course does not exist', async () => {
     prisma.course.findUnique.mockResolvedValue(null);
 

@@ -5,6 +5,7 @@ import {
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateCourseDto } from './dto/create-course.dto';
+import { ListCoursesDto } from './dto/list-courses.dto';
 import { UpdateCourseDto } from './dto/update-course.dto';
 
 @Injectable()
@@ -23,10 +24,19 @@ export class CoursesService {
     return newCourse;
   }
 
-  findAll() {
+  findAll(query: ListCoursesDto = new ListCoursesDto()) {
+    const page = query.page ?? 1;
+    const limit = query.limit ?? 20;
+    const search = query.search?.trim();
+
     return this.prisma.course.findMany({
+      where: search
+        ? { title: { contains: search, mode: 'insensitive' } }
+        : undefined,
       include: { author: { select: { id: true, name: true, email: true } } },
       orderBy: { createdAt: 'desc' },
+      skip: (page - 1) * limit,
+      take: limit,
     });
   }
 
