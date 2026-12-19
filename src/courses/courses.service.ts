@@ -28,13 +28,19 @@ export class CoursesService {
     const page = query.page ?? 1;
     const limit = query.limit ?? 20;
     const search = query.search?.trim();
+    const orderBy =
+      query.sort === 'oldest'
+        ? { createdAt: 'asc' as const }
+        : query.sort === 'title'
+          ? { title: 'asc' as const }
+          : { createdAt: 'desc' as const };
 
     return this.prisma.course.findMany({
       where: search
         ? { title: { contains: search, mode: 'insensitive' } }
         : undefined,
       include: { author: { select: { id: true, name: true, email: true } } },
-      orderBy: { createdAt: 'desc' },
+      orderBy,
       skip: (page - 1) * limit,
       take: limit,
     });

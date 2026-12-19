@@ -50,6 +50,26 @@ describe('CoursesService', () => {
     );
   });
 
+  it('sorts courses by title when sort=title', async () => {
+    prisma.course.findMany.mockResolvedValue([]);
+
+    await service.findAll({ page: 1, limit: 20, sort: 'title' });
+
+    expect(prisma.course.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({ orderBy: { title: 'asc' } }),
+    );
+  });
+
+  it('defaults to newest first when no sort is given', async () => {
+    prisma.course.findMany.mockResolvedValue([]);
+
+    await service.findAll({ page: 1, limit: 20 });
+
+    expect(prisma.course.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({ orderBy: { createdAt: 'desc' } }),
+    );
+  });
+
   it('throws NotFoundException when the course does not exist', async () => {
     prisma.course.findUnique.mockResolvedValue(null);
 

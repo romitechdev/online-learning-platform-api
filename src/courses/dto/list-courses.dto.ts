@@ -1,5 +1,6 @@
 import { Transform, Type } from 'class-transformer';
 import {
+  IsIn,
   IsInt,
   IsOptional,
   IsString,
@@ -29,4 +30,9 @@ export class ListCoursesDto {
   @IsString()
   @MaxLength(200)
   search?: string;
+
+  // newest (default) | oldest | title (A-Z)
+  @IsOptional()
+  @IsIn(['newest', 'oldest', 'title'])
+  sort?: 'newest' | 'oldest' | 'title' = 'newest';
 }
