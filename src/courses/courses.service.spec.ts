@@ -70,6 +70,21 @@ describe('CoursesService', () => {
     );
   });
 
+  it('filters courses by authorId combined with search', async () => {
+    prisma.course.findMany.mockResolvedValue([]);
+
+    await service.findAll({ page: 1, limit: 20, authorId: 7, search: 'nest' });
+
+    expect(prisma.course.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: {
+          title: { contains: 'nest', mode: 'insensitive' },
+          authorId: 7,
+        },
+      }),
+    );
+  });
+
   it('throws NotFoundException when the course does not exist', async () => {
     prisma.course.findUnique.mockResolvedValue(null);
 

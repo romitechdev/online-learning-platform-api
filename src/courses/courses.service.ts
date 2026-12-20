@@ -35,10 +35,15 @@ export class CoursesService {
           ? { title: 'asc' as const }
           : { createdAt: 'desc' as const };
 
+    const where = {
+      ...(search
+        ? { title: { contains: search, mode: 'insensitive' as const } }
+        : {}),
+      ...(query.authorId ? { authorId: query.authorId } : {}),
+    };
+
     return this.prisma.course.findMany({
-      where: search
-        ? { title: { contains: search, mode: 'insensitive' } }
-        : undefined,
+      where: Object.keys(where).length ? where : undefined,
       include: { author: { select: { id: true, name: true, email: true } } },
       orderBy,
       skip: (page - 1) * limit,

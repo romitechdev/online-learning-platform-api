@@ -31,6 +31,13 @@ export class ListCoursesDto {
   @MaxLength(200)
   search?: string;
 
+  // Only courses by this author, e.g. ?authorId=7
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  authorId?: number;
+
   // newest (default) | oldest | title (A-Z)
   @IsOptional()
   @IsIn(['newest', 'oldest', 'title'])
