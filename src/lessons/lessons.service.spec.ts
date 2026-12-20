@@ -1,4 +1,8 @@
-import { BadRequestException, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ForbiddenException,
+  NotFoundException,
+} from '@nestjs/common';
 import { LessonsService } from './lessons.service';
 
 // Avoid loading the generated Prisma client in unit tests.
@@ -27,11 +31,11 @@ describe('LessonsService', () => {
   });
 
   it('creates a lesson when the course exists, defaulting order to 0', async () => {
-    prisma.course.findUnique.mockResolvedValue({ id: 3 });
+    prisma.course.findUnique.mockResolvedValue({ id: 3, authorId: 7 });
     prisma.lesson.create.mockResolvedValue({ id: 10, title: 'Intro' });
 
     await expect(
-      service.create({ title: 'Intro', content: 'Halo', courseId: 3 }),
+      service.create({ title: 'Intro', content: 'Halo', courseId: 3 }, 7),
     ).resolves.toEqual({ id: 10, title: 'Intro' });
     expect(prisma.lesson.create).toHaveBeenCalledWith({
       data: { title: 'Intro', content: 'Halo', order: 0, courseId: 3 },
@@ -42,7 +46,7 @@ describe('LessonsService', () => {
     prisma.course.findUnique.mockResolvedValue(null);
 
     await expect(
-      service.create({ title: 'Intro', content: 'Halo', courseId: 99 }),
+      service.create({ title: 'Intro', content: 'Halo', courseId: 99 }, 7),
     ).rejects.toBeInstanceOf(BadRequestException);
     expect(prisma.lesson.create).not.toHaveBeenCalled();
   });
@@ -73,10 +77,33 @@ describe('LessonsService', () => {
   it('throws NotFoundException when updating or deleting a missing lesson', async () => {
     prisma.lesson.findUnique.mockResolvedValue(null);
 
-    await expect(service.update(99, { title: 'Baru' })).rejects.toBeInstanceOf(
+    await expect(
+      service.update(99, { title: 'Baru' }, 7),
+    ).rejects.toBeInstanceOf(NotFoundException);
+    await expect(service.remove(99, 7)).rejects.toBeInstanceOf(
       NotFoundException,
     );
-    await expect(service.remove(99)).rejects.toBeInstanceOf(NotFoundException);
+    expect(prisma.lesson.update).not.toHaveBeenCalled();
+    expect(prisma.lesson.delete).not.toHaveBeenCalled();
+  });
+
+  it('rejects lesson changes from someone who is not the course author', async () => {
+    prisma.course.findUnique.mockResolvedValue({ id: 3, authorId: 7 });
+    prisma.lesson.findUnique.mockResolvedValue({
+      id: 10,
+      course: { authorId: 7 },
+    });
+
+    await expect(
+      service.create({ title: 'Intro', content: 'Halo', courseId: 3 }, 8),
+    ).rejects.toBeInstanceOf(ForbiddenException);
+    await expect(
+      service.update(10, { title: 'Baru' }, 8),
+    ).rejects.toBeInstanceOf(ForbiddenException);
+    await expect(service.remove(10, 8)).rejects.toBeInstanceOf(
+      ForbiddenException,
+    );
+    expect(prisma.lesson.create).not.toHaveBeenCalled();
     expect(prisma.lesson.update).not.toHaveBeenCalled();
     expect(prisma.lesson.delete).not.toHaveBeenCalled();
   });

@@ -2,6 +2,7 @@ import {
   Injectable,
   NotFoundException,
   BadRequestException,
+  ForbiddenException,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateLessonDto } from './dto/create-lesson.dto';
@@ -11,7 +12,7 @@ import { UpdateLessonDto } from './dto/update-lesson.dto';
 export class LessonsService {
   constructor(private prisma: PrismaService) {}
 
-  async create(dto: CreateLessonDto) {
+  async create(dto: CreateLessonDto, requesterId: number) {
     const courseExists = await this.prisma.course.findUnique({
       where: { id: dto.courseId },
     });
@@ -19,6 +20,13 @@ export class LessonsService {
     if (!courseExists) {
       throw new BadRequestException(
         `Course with id ${dto.courseId} does not exist`,
+      );
+    }
+
+    // Only the course author may add lessons to their course.
+    if (courseExists.authorId !== requesterId) {
+      throw new ForbiddenException(
+        'You do not have permission to add lessons to this course',
       );
     }
 
@@ -55,10 +63,19 @@ export class LessonsService {
     return lesson;
   }
 
-  async update(id: number, dto: UpdateLessonDto) {
-    const lesson = await this.prisma.lesson.findUnique({ where: { id } });
+  async update(id: number, dto: UpdateLessonDto, requesterId: number) {
+    const lesson = await this.prisma.lesson.findUnique({
+      where: { id },
+      include: { course: { select: { authorId: true } } },
+    });
 
     if (!lesson) throw new NotFoundException('Lesson not found');
+
+    if (lesson.course.authorId !== requesterId) {
+      throw new ForbiddenException(
+        'You do not have permission to edit this lesson',
+      );
+    }
 
     return this.prisma.lesson.update({
       where: { id },
@@ -66,10 +83,19 @@ export class LessonsService {
     });
   }
 
-  async remove(id: number) {
-    const lesson = await this.prisma.lesson.findUnique({ where: { id } });
+  async remove(id: number, requesterId: number) {
+    const lesson = await this.prisma.lesson.findUnique({
+      where: { id },
+      include: { course: { select: { authorId: true } } },
+    });
 
     if (!lesson) throw new NotFoundException('Lesson not found');
+
+    if (lesson.course.authorId !== requesterId) {
+      throw new ForbiddenException(
+        'You do not have permission to delete this lesson',
+      );
+    }
 
     await this.prisma.lesson.delete({ where: { id } });
   }
