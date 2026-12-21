@@ -256,6 +256,7 @@ A Postman collection is available for import. Use it to quickly test all endpoin
 |--------|----------|------|-------------|
 | POST | `/auth/signup` | — | Register a new account, returns JWT |
 | POST | `/auth/login` | — | Login, returns JWT |
+| GET | `/auth/me` | ✅ JWT | Get the logged-in user's profile (no password) |
 
 **Signup request example:**
 ```json
@@ -274,17 +275,46 @@ POST /auth/signup
 }
 ```
 
+**Current profile example:**
+```http
+GET /auth/me
+Authorization: Bearer <accessToken>
+```
+
+```json
+{
+  "id": 1,
+  "email": "user@example.com",
+  "name": "Full Name",
+  "createdAt": "2026-12-01T00:00:00.000Z"
+}
+```
+
 ---
 
 #### Courses
 
 | Method | Endpoint | Auth | Description |
 |--------|----------|------|-------------|
-| GET | `/courses` | — | Get all courses |
+| GET | `/courses` | — | List courses (paginated, searchable, sortable) |
 | GET | `/courses/:id` | — | Get course details including lessons |
 | POST | `/courses` | ✅ JWT | Create a new course |
 | PATCH | `/courses/:id` | ✅ JWT | Update course (owner only) |
 | DELETE | `/courses/:id` | ✅ JWT | Delete course (owner only) |
+
+**List courses query parameters:**
+
+| Parameter | Default | Description |
+|-----------|---------|-------------|
+| `page` | `1` | Page number (minimum `1`) |
+| `limit` | `20` | Items per page (maximum `100`) |
+| `search` | — | Case-insensitive title search (max 200 characters) |
+| `authorId` | — | Only courses created by this author |
+| `sort` | `newest` | `newest`, `oldest`, or `title` (A–Z) |
+
+```http
+GET /courses?page=1&limit=10&search=nest&authorId=7&sort=title
+```
 
 **Create course request example:**
 ```json
@@ -324,6 +354,23 @@ Authorization: Bearer <token>
 
 ---
 
+#### Health
+
+| Method | Endpoint | Auth | Description |
+|--------|----------|------|-------------|
+| GET | `/health` | — | Service status, timestamp, and uptime in seconds |
+
+```json
+{
+  "status": "ok",
+  "service": "scholarnest-api",
+  "timestamp": "2026-12-21T14:19:33.000Z",
+  "uptimeSeconds": 3600
+}
+```
+
+---
+
 ## E2E Testing
 
 E2E tests cover the full JWT authentication flow, from registration and login through token usage and rejection without a token.
@@ -348,5 +395,5 @@ npm run test:e2e
 > **Note:** E2E tests use the same database as `.env`. Ensure the database is running before executing tests.
 
 <!-- last-updated -->
-_Last updated: 2026-09-05_
+_Last updated: 2026-12-21_
 
