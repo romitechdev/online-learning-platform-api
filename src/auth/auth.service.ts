@@ -60,6 +60,21 @@ export class AuthService {
     return { accessToken: token };
   }
 
+  async getProfile(userId: number) {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      // Never expose the password hash to clients.
+      select: { id: true, email: true, name: true, createdAt: true },
+    });
+
+    // A still-valid token can outlive its account (e.g. after deletion).
+    if (!user) {
+      throw new UnauthorizedException('Invalid credentials');
+    }
+
+    return user;
+  }
+
   private signToken(userId: number, email: string) {
     return this.jwtService.sign({ sub: userId, email });
   }

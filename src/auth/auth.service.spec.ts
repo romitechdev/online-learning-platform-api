@@ -113,4 +113,27 @@ describe('AuthService', () => {
     ).rejects.toBeInstanceOf(UnauthorizedException);
     expect(jwtService.sign).not.toHaveBeenCalled();
   });
+  it('returns the profile without the password hash', async () => {
+    const profile = {
+      id: 3,
+      email: 'romi@example.com',
+      name: 'Romi',
+      createdAt: new Date('2026-12-01T00:00:00.000Z'),
+    };
+    prisma.user.findUnique.mockResolvedValue(profile);
+
+    await expect(service.getProfile(3)).resolves.toEqual(profile);
+    expect(prisma.user.findUnique).toHaveBeenCalledWith({
+      where: { id: 3 },
+      select: { id: true, email: true, name: true, createdAt: true },
+    });
+  });
+
+  it('rejects a profile request when the account no longer exists', async () => {
+    prisma.user.findUnique.mockResolvedValue(null);
+
+    await expect(service.getProfile(99)).rejects.toBeInstanceOf(
+      UnauthorizedException,
+    );
+  });
 });
