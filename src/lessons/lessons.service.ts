@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateLessonDto } from './dto/create-lesson.dto';
+import { ListLessonsDto } from './dto/list-lessons.dto';
 import { UpdateLessonDto } from './dto/update-lesson.dto';
 
 @Injectable()
@@ -40,7 +41,10 @@ export class LessonsService {
     });
   }
 
-  async findByCourse(courseId: number) {
+  async findByCourse(
+    courseId: number,
+    query: ListLessonsDto = new ListLessonsDto(),
+  ) {
     const course = await this.prisma.course.findUnique({
       where: { id: courseId },
     });
@@ -49,9 +53,14 @@ export class LessonsService {
       throw new NotFoundException(`Course with id ${courseId} not found`);
     }
 
+    const page = query.page ?? 1;
+    const limit = query.limit ?? 50;
+
     return this.prisma.lesson.findMany({
       where: { courseId },
       orderBy: { order: 'asc' },
+      skip: (page - 1) * limit,
+      take: limit,
     });
   }
 

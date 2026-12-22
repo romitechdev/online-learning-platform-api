@@ -6,6 +6,7 @@ import {
   Delete,
   Body,
   Param,
+  Query,
   ParseIntPipe,
   UseGuards,
   HttpCode,
@@ -14,6 +15,7 @@ import {
 } from '@nestjs/common';
 import { LessonsService } from './lessons.service';
 import { CreateLessonDto } from './dto/create-lesson.dto';
+import { ListLessonsDto } from './dto/list-lessons.dto';
 import { UpdateLessonDto } from './dto/update-lesson.dto';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import type { AuthenticatedRequest } from '../auth/authenticated-request';
@@ -29,8 +31,11 @@ export class LessonsController {
   }
 
   @Get('course/:courseId')
-  findByCourse(@Param('courseId', ParseIntPipe) courseId: number) {
-    return this.lessonsService.findByCourse(courseId);
+  findByCourse(
+    @Param('courseId', ParseIntPipe) courseId: number,
+    @Query() query: ListLessonsDto,
+  ) {
+    return this.lessonsService.findByCourse(courseId, query);
   }
 
   @Get(':id')
