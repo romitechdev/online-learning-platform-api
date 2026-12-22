@@ -85,6 +85,23 @@ describe('CoursesService', () => {
     );
   });
 
+  it('includes the lesson count when listing courses', async () => {
+    prisma.course.findMany.mockResolvedValue([
+      { id: 5, _count: { lessons: 3 } },
+    ]);
+
+    await expect(service.findAll({ page: 1, limit: 20 })).resolves.toEqual([
+      { id: 5, _count: { lessons: 3 } },
+    ]);
+    expect(prisma.course.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        include: expect.objectContaining({
+          _count: { select: { lessons: true } },
+        }),
+      }),
+    );
+  });
+
   it('throws NotFoundException when the course does not exist', async () => {
     prisma.course.findUnique.mockResolvedValue(null);
 

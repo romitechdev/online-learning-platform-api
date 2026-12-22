@@ -44,7 +44,11 @@ export class CoursesService {
 
     return this.prisma.course.findMany({
       where: Object.keys(where).length ? where : undefined,
-      include: { author: { select: { id: true, name: true, email: true } } },
+      include: {
+        author: { select: { id: true, name: true, email: true } },
+        // Lesson count for course cards, without loading every lesson.
+        _count: { select: { lessons: true } },
+      },
       orderBy,
       skip: (page - 1) * limit,
       take: limit,
