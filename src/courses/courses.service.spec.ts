@@ -95,9 +95,10 @@ describe('CoursesService', () => {
     ]);
     expect(prisma.course.findMany).toHaveBeenCalledWith(
       expect.objectContaining({
-        include: expect.objectContaining({
+        include: {
+          author: { select: { id: true, name: true, email: true } },
           _count: { select: { lessons: true } },
-        }),
+        },
       }),
     );
   });
