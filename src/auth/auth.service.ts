@@ -27,13 +27,31 @@ export class AuthService {
 
     const hashedPassword = await bcrypt.hash(dto.password, 10);
 
-    const newUser = await this.prisma.user.create({
-      data: {
-        email: dto.email,
-        name: dto.name,
-        password: hashedPassword,
-      },
-    });
+    let newUser;
+    try {
+      newUser = await this.prisma.user.create({
+        data: {
+          email: dto.email,
+          name: dto.name,
+          password: hashedPassword,
+        },
+      });
+    } catch (error) {
+      // Two concurrent signups with the same email can both pass the
+      // check above; the loser hits the unique constraint (P2002) and
+      // should get the same 409 instead of a 500.
+      if (
+        typeof error === 'object' &&
+        error !== null &&
+        'code' in error &&
+        error.code === 'P2002'
+      ) {
+        throw new ConflictException(
+          'An account with that email already exists',
+        );
+      }
+      throw error;
+    }
 
     const token = this.signToken(newUser.id, newUser.email);
 

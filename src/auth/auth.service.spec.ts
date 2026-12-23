@@ -74,6 +74,37 @@ describe('AuthService', () => {
     expect(prisma.user.create).not.toHaveBeenCalled();
   });
 
+  it('maps a unique-constraint race on signup to ConflictException', async () => {
+    prisma.user.findUnique.mockResolvedValue(null);
+    mockedBcrypt.hash.mockResolvedValue('hashed-password' as never);
+    prisma.user.create.mockRejectedValue(
+      Object.assign(new Error('Unique constraint failed'), { code: 'P2002' }),
+    );
+
+    await expect(
+      service.signup({
+        email: 'romi@example.com',
+        name: 'Romi',
+        password: 'secret123',
+      }),
+    ).rejects.toBeInstanceOf(ConflictException);
+    expect(jwtService.sign).not.toHaveBeenCalled();
+  });
+
+  it('rethrows unexpected signup errors instead of masking them', async () => {
+    prisma.user.findUnique.mockResolvedValue(null);
+    mockedBcrypt.hash.mockResolvedValue('hashed-password' as never);
+    prisma.user.create.mockRejectedValue(new Error('database unavailable'));
+
+    await expect(
+      service.signup({
+        email: 'romi@example.com',
+        name: 'Romi',
+        password: 'secret123',
+      }),
+    ).rejects.toThrow('database unavailable');
+  });
+
   it('returns a token when login credentials match', async () => {
     prisma.user.findUnique.mockResolvedValue({
       id: 3,
