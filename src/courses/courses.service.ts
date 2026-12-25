@@ -55,6 +55,13 @@ export class CoursesService {
     });
   }
 
+  /** Courses owned by the signed-in author, newest first. */
+  findMine(authorId: number) {
+    return this.findAll(
+      Object.assign(new ListCoursesDto(), { authorId, sort: 'newest' }),
+    );
+  }
+
   async findOne(id: number) {
     const course = await this.prisma.course.findUnique({
       where: { id },

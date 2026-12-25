@@ -35,6 +35,13 @@ export class CoursesController {
     return this.coursesService.findAll(query);
   }
 
+  // Declared before ':id' so "mine" is not parsed as a course id.
+  @UseGuards(JwtAuthGuard)
+  @Get('mine')
+  findMine(@Request() req: AuthenticatedRequest) {
+    return this.coursesService.findMine(req.user.id);
+  }
+
   @Get(':id')
   findOne(@Param('id', ParseIntPipe) id: number) {
     return this.coursesService.findOne(id);

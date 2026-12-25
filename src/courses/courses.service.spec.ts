@@ -126,4 +126,18 @@ describe('CoursesService', () => {
     );
     expect(prisma.course.delete).not.toHaveBeenCalled();
   });
+
+  it('findMine only returns courses owned by the author, newest first', async () => {
+    prisma.course.findMany.mockResolvedValue([{ id: 3, authorId: 7 }]);
+
+    await expect(service.findMine(7)).resolves.toEqual([
+      { id: 3, authorId: 7 },
+    ]);
+    expect(prisma.course.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { authorId: 7 },
+        orderBy: { createdAt: 'desc' },
+      }),
+    );
+  });
 });
