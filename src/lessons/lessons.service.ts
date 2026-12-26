@@ -55,9 +55,15 @@ export class LessonsService {
 
     const page = query.page ?? 1;
     const limit = query.limit ?? 50;
+    const search = query.search?.trim();
 
     return this.prisma.lesson.findMany({
-      where: { courseId },
+      where: {
+        courseId,
+        ...(search
+          ? { title: { contains: search, mode: 'insensitive' as const } }
+          : {}),
+      },
       orderBy: { order: 'asc' },
       skip: (page - 1) * limit,
       take: limit,

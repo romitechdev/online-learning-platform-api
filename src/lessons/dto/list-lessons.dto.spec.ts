@@ -31,9 +31,20 @@ describe('ListLessonsDto', () => {
     ['limit above the maximum', { limit: '101' }, 'limit'],
     ['non-integer page', { page: '1.5' }, 'page'],
     ['non-numeric limit', { limit: 'abc' }, 'limit'],
+    [
+      'search longer than 200 characters',
+      { search: 'a'.repeat(201) },
+      'search',
+    ],
   ])('rejects %s', async (_label, query, property) => {
     const { errors } = await parse(query);
 
     expect(errors.map((error) => error.property)).toContain(property);
+  });
+  it('trims the search term', async () => {
+    const { dto, errors } = await parse({ search: '  intro  ' });
+
+    expect(errors).toHaveLength(0);
+    expect(dto.search).toBe('intro');
   });
 });

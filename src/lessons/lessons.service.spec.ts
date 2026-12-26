@@ -79,6 +79,23 @@ describe('LessonsService', () => {
     );
   });
 
+  it('searches lessons by title within the course', async () => {
+    prisma.course.findUnique.mockResolvedValue({ id: 3 });
+    prisma.lesson.findMany.mockResolvedValue([{ id: 1, title: 'Intro' }]);
+
+    await expect(
+      service.findByCourse(3, { page: 1, limit: 50, search: ' intro ' }),
+    ).resolves.toEqual([{ id: 1, title: 'Intro' }]);
+    expect(prisma.lesson.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: {
+          courseId: 3,
+          title: { contains: 'intro', mode: 'insensitive' },
+        },
+      }),
+    );
+  });
+
   it('throws NotFoundException when listing lessons of a missing course', async () => {
     prisma.course.findUnique.mockResolvedValue(null);
 

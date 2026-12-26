@@ -1,7 +1,14 @@
-import { Type } from 'class-transformer';
-import { IsInt, IsOptional, Max, Min } from 'class-validator';
+import { Transform, Type } from 'class-transformer';
+import {
+  IsInt,
+  IsOptional,
+  IsString,
+  Max,
+  MaxLength,
+  Min,
+} from 'class-validator';
 
-// Query params for GET /lessons/course/:courseId, e.g. ?page=2&limit=10
+// Query params for GET /lessons/course/:courseId, e.g. ?page=2&limit=10&search=intro
 export class ListLessonsDto {
   @IsOptional()
   @Type(() => Number)
@@ -15,4 +22,13 @@ export class ListLessonsDto {
   @Min(1)
   @Max(100)
   limit: number = 50;
+
+  // Case-insensitive title search within the course, e.g. ?search=intro
+  @IsOptional()
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? value.trim() : value,
+  )
+  @IsString()
+  @MaxLength(200)
+  search?: string;
 }
