@@ -297,6 +297,7 @@ Authorization: Bearer <accessToken>
 | Method | Endpoint | Auth | Description |
 |--------|----------|------|-------------|
 | GET | `/courses` | — | List courses (paginated, searchable, sortable) |
+| GET | `/courses/mine` | ✅ JWT | List courses owned by the signed-in user, newest first |
 | GET | `/courses/:id` | — | Get course details including lessons |
 | POST | `/courses` | ✅ JWT | Create a new course |
 | PATCH | `/courses/:id` | ✅ JWT | Update course (owner only) |
@@ -333,11 +334,23 @@ Authorization: Bearer <token>
 
 | Method | Endpoint | Auth | Description |
 |--------|----------|------|-------------|
-| GET | `/lessons/course/:courseId` | — | Get all lessons in a course |
+| GET | `/lessons/course/:courseId` | — | List lessons in a course (paginated, searchable) |
 | GET | `/lessons/:id` | — | Get a single lesson details |
 | POST | `/lessons` | ✅ JWT | Add a lesson to a course |
 | PATCH | `/lessons/:id` | ✅ JWT | Update a lesson |
 | DELETE | `/lessons/:id` | ✅ JWT | Delete a lesson |
+
+**List lessons query parameters:**
+
+| Parameter | Default | Description |
+|-----------|---------|-------------|
+| `page` | `1` | Page number (minimum `1`) |
+| `limit` | `50` | Items per page (maximum `100`) |
+| `search` | — | Case-insensitive title search within the course (max 200 characters) |
+
+```http
+GET /lessons/course/1?page=1&limit=10&search=intro
+```
 
 **Create lesson request example:**
 ```json
