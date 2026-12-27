@@ -96,6 +96,21 @@ describe('LessonsService', () => {
     );
   });
 
+  it.each([
+    ['newest', { createdAt: 'desc' }],
+    ['title', { title: 'asc' }],
+    ['order', { order: 'asc' }],
+  ] as const)('sorts lessons by %s when requested', async (sort, orderBy) => {
+    prisma.course.findUnique.mockResolvedValue({ id: 3 });
+    prisma.lesson.findMany.mockResolvedValue([]);
+
+    await service.findByCourse(3, { page: 1, limit: 50, sort });
+
+    expect(prisma.lesson.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({ orderBy }),
+    );
+  });
+
   it('throws NotFoundException when listing lessons of a missing course', async () => {
     prisma.course.findUnique.mockResolvedValue(null);
 

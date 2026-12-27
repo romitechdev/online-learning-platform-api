@@ -56,6 +56,12 @@ export class LessonsService {
     const page = query.page ?? 1;
     const limit = query.limit ?? 50;
     const search = query.search?.trim();
+    const orderBy =
+      query.sort === 'newest'
+        ? { createdAt: 'desc' as const }
+        : query.sort === 'title'
+          ? { title: 'asc' as const }
+          : { order: 'asc' as const };
 
     return this.prisma.lesson.findMany({
       where: {
@@ -64,7 +70,7 @@ export class LessonsService {
           ? { title: { contains: search, mode: 'insensitive' as const } }
           : {}),
       },
-      orderBy: { order: 'asc' },
+      orderBy,
       skip: (page - 1) * limit,
       take: limit,
     });
