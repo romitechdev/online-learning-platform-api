@@ -103,6 +103,26 @@ describe('CoursesService', () => {
     );
   });
 
+  it('findOne returns author without password, ordered lessons, and lesson count', async () => {
+    const course = {
+      id: 5,
+      author: { id: 7, name: 'Romi', email: 'romi@example.com' },
+      lessons: [{ id: 1, order: 0 }],
+      _count: { lessons: 1 },
+    };
+    prisma.course.findUnique.mockResolvedValue(course);
+
+    await expect(service.findOne(5)).resolves.toEqual(course);
+    expect(prisma.course.findUnique).toHaveBeenCalledWith({
+      where: { id: 5 },
+      include: {
+        author: { select: { id: true, name: true, email: true } },
+        lessons: { orderBy: { order: 'asc' } },
+        _count: { select: { lessons: true } },
+      },
+    });
+  });
+
   it('throws NotFoundException when the course does not exist', async () => {
     prisma.course.findUnique.mockResolvedValue(null);
 

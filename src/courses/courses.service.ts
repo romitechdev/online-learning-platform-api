@@ -68,6 +68,9 @@ export class CoursesService {
       include: {
         author: { select: { id: true, name: true, email: true } },
         lessons: { orderBy: { order: 'asc' } },
+        // Same lesson count shape as the list endpoint, so clients can
+        // render a detail header without counting the lessons array.
+        _count: { select: { lessons: true } },
       },
     });
 
