@@ -246,7 +246,7 @@ Server runs at `http://localhost:3000`
 
 ## API Documentation
 
-A Postman collection is available for import. Use it to quickly test all endpoints.
+Ready-to-send examples for every endpoint live in [`requests.http`](requests.http) — open it with the REST Client extension (VS Code) or the built-in HTTP Client (IntelliJ), set `@baseUrl`/`@token` at the top, and send each request from the editor.
 
 ### Endpoint Summary
 

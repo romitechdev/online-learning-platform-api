@@ -1,0 +1,99 @@
+### ScholarNest API — contoh request (REST Client / IntelliJ HTTP Client)
+### Jalankan server dulu (npm run start:dev), lalu klik "Send Request"
+### di atas tiap blok. Ganti @baseUrl kalau PORT di .env bukan 3000.
+### Setelah signup/login, salin accessToken dari response ke @token.
+
+@baseUrl = http://localhost:3000
+@token = paste-access-token-di-sini
+@courseId = 1
+@lessonId = 1
+
+### Health check (publik)
+GET {{baseUrl}}/health
+
+### Signup — mengembalikan { accessToken }
+POST {{baseUrl}}/auth/signup
+Content-Type: application/json
+
+{
+  "email": "user@example.com",
+  "name": "Full Name",
+  "password": "Password123"
+}
+
+### Login — mengembalikan { accessToken }
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "user@example.com",
+  "password": "Password123"
+}
+
+### Profil user yang sedang login (tanpa password)
+GET {{baseUrl}}/auth/me
+Authorization: Bearer {{token}}
+
+### Daftar course (publik, pagination + search judul/deskripsi + sorting)
+GET {{baseUrl}}/courses?page=1&limit=10&search=nest&sort=newest
+
+### Course milik user yang sedang login
+GET {{baseUrl}}/courses/mine
+Authorization: Bearer {{token}}
+
+### Detail course beserta lesson-nya (publik)
+GET {{baseUrl}}/courses/{{courseId}}
+
+### Buat course
+POST {{baseUrl}}/courses
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "title": "Learn NestJS from Scratch",
+  "description": "Complete guide to building a REST API"
+}
+
+### Ubah course (hanya author)
+PATCH {{baseUrl}}/courses/{{courseId}}
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "title": "Learn NestJS from Scratch (Updated)"
+}
+
+### Hapus course (hanya author, 204 No Content)
+DELETE {{baseUrl}}/courses/{{courseId}}
+Authorization: Bearer {{token}}
+
+### Daftar lesson dalam satu course (publik, pagination + search + sorting)
+GET {{baseUrl}}/lessons/course/{{courseId}}?page=1&limit=10&search=intro&sort=order
+
+### Detail satu lesson (publik)
+GET {{baseUrl}}/lessons/{{lessonId}}
+
+### Tambah lesson ke course milik sendiri (order maksimal 10000)
+POST {{baseUrl}}/lessons
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "title": "Introduction to NestJS",
+  "content": "NestJS is a Node.js framework based on TypeScript...",
+  "order": 1,
+  "courseId": {{courseId}}
+}
+
+### Ubah lesson (hanya author course-nya)
+PATCH {{baseUrl}}/lessons/{{lessonId}}
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "order": 2
+}
+
+### Hapus lesson (hanya author course-nya, 204 No Content)
+DELETE {{baseUrl}}/lessons/{{lessonId}}
+Authorization: Bearer {{token}}
