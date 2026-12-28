@@ -81,6 +81,11 @@ describe('CreateLessonDto', () => {
       { title: 'Introduction', content: 'Welcome', courseId: 3, order: -1 },
       'order',
     ],
+    [
+      'an order above 10000',
+      { title: 'Introduction', content: 'Welcome', courseId: 3, order: 10001 },
+      'order',
+    ],
   ])('rejects %s', async (_label, body, property) => {
     const { errors } = await parseCreate(body);
 
@@ -102,6 +107,7 @@ describe('UpdateLessonDto', () => {
     ['a title blanked out with spaces', { title: '   ' }, 'title'],
     ['content blanked out with spaces', { content: '   ' }, 'content'],
     ['a negative order', { order: -1 }, 'order'],
+    ['an order above 10000', { order: 10001 }, 'order'],
     ['a non-integer order', { order: 0.5 }, 'order'],
   ])('rejects %s', async (_label, body, property) => {
     const { errors } = await parseUpdate(body);

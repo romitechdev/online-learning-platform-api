@@ -4,6 +4,7 @@ import {
   IsOptional,
   IsNotEmpty,
   Min,
+  Max,
   MaxLength,
 } from 'class-validator';
 import { Transform, Type } from 'class-transformer';
@@ -30,6 +31,9 @@ export class UpdateLessonDto {
   @IsInt()
   @IsOptional()
   @Min(0)
+  // Curriculum position, not an arbitrary number: cap it so a typo
+  // cannot bury a lesson behind thousands of empty slots.
+  @Max(10000)
   @Type(() => Number)
   order?: number;
 }
