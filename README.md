@@ -309,7 +309,7 @@ Authorization: Bearer <accessToken>
 |-----------|---------|-------------|
 | `page` | `1` | Page number (minimum `1`) |
 | `limit` | `20` | Items per page (maximum `100`) |
-| `search` | — | Case-insensitive title search (max 200 characters) |
+| `search` | — | Case-insensitive search in title or description (max 200 characters) |
 | `authorId` | — | Only courses created by this author |
 | `sort` | `newest` | `newest`, `oldest`, or `title` (A–Z) |
 

@@ -36,8 +36,20 @@ export class CoursesService {
           : { createdAt: 'desc' as const };
 
     const where = {
+      // Search matches the description too, so a course is findable by
+      // what it covers even when the keyword is not in its title.
       ...(search
-        ? { title: { contains: search, mode: 'insensitive' as const } }
+        ? {
+            OR: [
+              { title: { contains: search, mode: 'insensitive' as const } },
+              {
+                description: {
+                  contains: search,
+                  mode: 'insensitive' as const,
+                },
+              },
+            ],
+          }
         : {}),
       ...(query.authorId ? { authorId: query.authorId } : {}),
     };

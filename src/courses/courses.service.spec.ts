@@ -35,7 +35,7 @@ describe('CoursesService', () => {
     });
   });
 
-  it('paginates and searches courses by title', async () => {
+  it('paginates and searches courses by title or description', async () => {
     prisma.course.findMany.mockResolvedValue([{ id: 5 }]);
 
     await expect(
@@ -43,7 +43,12 @@ describe('CoursesService', () => {
     ).resolves.toEqual([{ id: 5 }]);
     expect(prisma.course.findMany).toHaveBeenCalledWith(
       expect.objectContaining({
-        where: { title: { contains: 'nest', mode: 'insensitive' } },
+        where: {
+          OR: [
+            { title: { contains: 'nest', mode: 'insensitive' } },
+            { description: { contains: 'nest', mode: 'insensitive' } },
+          ],
+        },
         skip: 10,
         take: 10,
       }),
@@ -78,7 +83,10 @@ describe('CoursesService', () => {
     expect(prisma.course.findMany).toHaveBeenCalledWith(
       expect.objectContaining({
         where: {
-          title: { contains: 'nest', mode: 'insensitive' },
+          OR: [
+            { title: { contains: 'nest', mode: 'insensitive' } },
+            { description: { contains: 'nest', mode: 'insensitive' } },
+          ],
           authorId: 7,
         },
       }),
