@@ -79,7 +79,7 @@ describe('LessonsService', () => {
     );
   });
 
-  it('searches lessons by title within the course', async () => {
+  it('searches lessons by title or content within the course', async () => {
     prisma.course.findUnique.mockResolvedValue({ id: 3 });
     prisma.lesson.findMany.mockResolvedValue([{ id: 1, title: 'Intro' }]);
 
@@ -90,7 +90,10 @@ describe('LessonsService', () => {
       expect.objectContaining({
         where: {
           courseId: 3,
-          title: { contains: 'intro', mode: 'insensitive' },
+          OR: [
+            { title: { contains: 'intro', mode: 'insensitive' } },
+            { content: { contains: 'intro', mode: 'insensitive' } },
+          ],
         },
       }),
     );

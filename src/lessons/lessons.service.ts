@@ -66,8 +66,20 @@ export class LessonsService {
     return this.prisma.lesson.findMany({
       where: {
         courseId,
+        // Search matches the content too, so a lesson is findable by a
+        // term it teaches even when the keyword is not in its title.
         ...(search
-          ? { title: { contains: search, mode: 'insensitive' as const } }
+          ? {
+              OR: [
+                { title: { contains: search, mode: 'insensitive' as const } },
+                {
+                  content: {
+                    contains: search,
+                    mode: 'insensitive' as const,
+                  },
+                },
+              ],
+            }
           : {}),
       },
       orderBy,

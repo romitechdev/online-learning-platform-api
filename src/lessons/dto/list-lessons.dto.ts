@@ -24,7 +24,7 @@ export class ListLessonsDto {
   @Max(100)
   limit: number = 50;
 
-  // Case-insensitive title search within the course, e.g. ?search=intro
+  // Case-insensitive title/content search within the course, e.g. ?search=intro
   @IsOptional()
   @Transform(({ value }: { value: unknown }) =>
     typeof value === 'string' ? value.trim() : value,
