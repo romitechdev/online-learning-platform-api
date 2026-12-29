@@ -9,6 +9,9 @@ export class HealthController {
       service: 'scholarnest-api',
       timestamp: new Date().toISOString(),
       uptimeSeconds: Math.floor(process.uptime()),
+      // Lets a deploy check confirm which environment answered,
+      // without exposing any secret configuration.
+      environment: process.env.NODE_ENV ?? 'development',
     };
   }
 }

@@ -371,7 +371,7 @@ Authorization: Bearer <token>
 
 | Method | Endpoint | Auth | Description |
 |--------|----------|------|-------------|
-| GET | `/health` | — | Service status, timestamp, and uptime in seconds |
+| GET | `/health` | — | Service status, timestamp, uptime in seconds, and environment |
 
 ```json
 {

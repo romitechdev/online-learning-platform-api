@@ -10,5 +10,18 @@ describe('HealthController', () => {
     expect(result.service).toBe('scholarnest-api');
     expect(Number.isNaN(Date.parse(result.timestamp))).toBe(false);
     expect(result.uptimeSeconds).toBeGreaterThanOrEqual(0);
+    expect(typeof result.environment).toBe('string');
+    expect(result.environment.length).toBeGreaterThan(0);
+  });
+
+  it('reports NODE_ENV as environment when set', () => {
+    const previous = process.env.NODE_ENV;
+    process.env.NODE_ENV = 'production';
+    try {
+      expect(controller.check().environment).toBe('production');
+    } finally {
+      if (previous === undefined) delete process.env.NODE_ENV;
+      else process.env.NODE_ENV = previous;
+    }
   });
 });
