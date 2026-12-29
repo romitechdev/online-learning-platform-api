@@ -38,8 +38,11 @@ export class CoursesController {
   // Declared before ':id' so "mine" is not parsed as a course id.
   @UseGuards(JwtAuthGuard)
   @Get('mine')
-  findMine(@Request() req: AuthenticatedRequest) {
-    return this.coursesService.findMine(req.user.id);
+  findMine(
+    @Query() query: ListCoursesDto,
+    @Request() req: AuthenticatedRequest,
+  ) {
+    return this.coursesService.findMine(req.user.id, query);
   }
 
   @Get(':id')

@@ -45,11 +45,17 @@ describe('CoursesController', () => {
     });
   });
 
-  it('findMine uses the signed-in user id, not a query parameter', async () => {
+  it('findMine uses the signed-in user id and forwards pagination query', async () => {
     service.findMine.mockResolvedValue([{ id: 3 }]);
 
-    await expect(controller.findMine(req)).resolves.toEqual([{ id: 3 }]);
-    expect(service.findMine).toHaveBeenCalledWith(7);
+    await expect(
+      controller.findMine({ page: 2, limit: 10, search: 'nest' }, req),
+    ).resolves.toEqual([{ id: 3 }]);
+    expect(service.findMine).toHaveBeenCalledWith(7, {
+      page: 2,
+      limit: 10,
+      search: 'nest',
+    });
   });
 
   it('passes id, dto, and requester id on update', async () => {

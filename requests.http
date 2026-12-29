@@ -38,7 +38,7 @@ Authorization: Bearer {{token}}
 GET {{baseUrl}}/courses?page=1&limit=10&search=nest&sort=newest
 
 ### Course milik user yang sedang login
-GET {{baseUrl}}/courses/mine
+GET {{baseUrl}}/courses/mine?page=1&limit=10&search=nest&sort=newest
 Authorization: Bearer {{token}}
 
 ### Detail course beserta lesson-nya (publik)

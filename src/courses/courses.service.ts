@@ -67,10 +67,14 @@ export class CoursesService {
     });
   }
 
-  /** Courses owned by the signed-in author, newest first. */
-  findMine(authorId: number) {
+  /**
+   * Courses owned by the signed-in author. Pagination, search, and sort
+   * work like GET /courses, but authorId always comes from the token:
+   * a query authorId can never widen the result to someone else's.
+   */
+  findMine(authorId: number, query: ListCoursesDto = new ListCoursesDto()) {
     return this.findAll(
-      Object.assign(new ListCoursesDto(), { authorId, sort: 'newest' }),
+      Object.assign(new ListCoursesDto(), query, { authorId }),
     );
   }
 

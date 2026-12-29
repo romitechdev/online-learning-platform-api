@@ -297,7 +297,7 @@ Authorization: Bearer <accessToken>
 | Method | Endpoint | Auth | Description |
 |--------|----------|------|-------------|
 | GET | `/courses` | — | List courses (paginated, searchable, sortable) |
-| GET | `/courses/mine` | ✅ JWT | List courses owned by the signed-in user, newest first |
+| GET | `/courses/mine` | ✅ JWT | List courses owned by the signed-in user (paginated, searchable, sortable; newest first by default) |
 | GET | `/courses/:id` | — | Get course details including lessons |
 | POST | `/courses` | ✅ JWT | Create a new course |
 | PATCH | `/courses/:id` | ✅ JWT | Update course (owner only) |

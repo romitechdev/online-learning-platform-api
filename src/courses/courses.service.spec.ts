@@ -168,4 +168,31 @@ describe('CoursesService', () => {
       }),
     );
   });
+  it('findMine paginates/searches but ignores a query authorId', async () => {
+    prisma.course.findMany.mockResolvedValue([]);
+
+    await service.findMine(7, {
+      page: 2,
+      limit: 5,
+      search: 'nest',
+      authorId: 999,
+      sort: 'title',
+    });
+
+    expect(prisma.course.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: {
+          OR: [
+            { title: { contains: 'nest', mode: 'insensitive' } },
+            { description: { contains: 'nest', mode: 'insensitive' } },
+          ],
+          authorId: 7,
+        },
+        orderBy: { title: 'asc' },
+        skip: 5,
+        take: 5,
+      }),
+    );
+  });
+
 });
