@@ -36,8 +36,9 @@ export class CoursesService {
           : { createdAt: 'desc' as const };
 
     const where = {
-      // Search matches the description too, so a course is findable by
-      // what it covers even when the keyword is not in its title.
+      // Search matches the description and the author's name too, so a
+      // course is findable by what it covers or who teaches it, even
+      // when the keyword is not in its title.
       ...(search
         ? {
             OR: [
@@ -46,6 +47,11 @@ export class CoursesService {
                 description: {
                   contains: search,
                   mode: 'insensitive' as const,
+                },
+              },
+              {
+                author: {
+                  name: { contains: search, mode: 'insensitive' as const },
                 },
               },
             ],

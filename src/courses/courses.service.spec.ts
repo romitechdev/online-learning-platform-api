@@ -35,7 +35,7 @@ describe('CoursesService', () => {
     });
   });
 
-  it('paginates and searches courses by title or description', async () => {
+  it('paginates and searches courses by title, description, or author name', async () => {
     prisma.course.findMany.mockResolvedValue([{ id: 5 }]);
 
     await expect(
@@ -47,6 +47,11 @@ describe('CoursesService', () => {
           OR: [
             { title: { contains: 'nest', mode: 'insensitive' } },
             { description: { contains: 'nest', mode: 'insensitive' } },
+            {
+              author: {
+                name: { contains: 'nest', mode: 'insensitive' },
+              },
+            },
           ],
         },
         skip: 10,
@@ -86,6 +91,11 @@ describe('CoursesService', () => {
           OR: [
             { title: { contains: 'nest', mode: 'insensitive' } },
             { description: { contains: 'nest', mode: 'insensitive' } },
+            {
+              author: {
+                name: { contains: 'nest', mode: 'insensitive' },
+              },
+            },
           ],
           authorId: 7,
         },
@@ -185,6 +195,11 @@ describe('CoursesService', () => {
           OR: [
             { title: { contains: 'nest', mode: 'insensitive' } },
             { description: { contains: 'nest', mode: 'insensitive' } },
+            {
+              author: {
+                name: { contains: 'nest', mode: 'insensitive' },
+              },
+            },
           ],
           authorId: 7,
         },
