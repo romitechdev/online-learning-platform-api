@@ -1,3 +1,4 @@
+import { UnauthorizedException } from '@nestjs/common';
 import { JwtStrategy } from './jwt.strategy';
 
 describe('JwtStrategy', () => {
@@ -21,5 +22,21 @@ describe('JwtStrategy', () => {
     expect(user).toEqual({ id: 7, email: 'romi@example.com' });
     expect(user).not.toHaveProperty('sub');
     expect(user).not.toHaveProperty('exp');
+  });
+
+  it('rejects a token whose subject is not a positive integer', () => {
+    for (const sub of [0, -1, 1.5, Number.NaN]) {
+      expect(() =>
+        strategy.validate({ sub, email: 'romi@example.com' }),
+      ).toThrow(UnauthorizedException);
+    }
+  });
+
+  it('rejects a token without a usable email claim', () => {
+    for (const email of ['', '   ']) {
+      expect(() => strategy.validate({ sub: 7, email })).toThrow(
+        UnauthorizedException,
+      );
+    }
   });
 });
