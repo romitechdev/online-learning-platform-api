@@ -1,5 +1,6 @@
 import {
   Injectable,
+  BadRequestException,
   NotFoundException,
   ForbiddenException,
 } from '@nestjs/common';
@@ -113,9 +114,21 @@ export class CoursesService {
       );
     }
 
+    // An empty PATCH would silently succeed without changing anything;
+    // tell the client instead so a mistyped field name is not mistaken
+    // for a saved edit.
+    const data = Object.fromEntries(
+      Object.entries(dto).filter(([, value]) => value !== undefined),
+    );
+    if (Object.keys(data).length === 0) {
+      throw new BadRequestException(
+        'Provide at least one field to update (title or description)',
+      );
+    }
+
     return this.prisma.course.update({
       where: { id },
-      data: dto,
+      data,
     });
   }
 

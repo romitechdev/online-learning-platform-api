@@ -1,4 +1,8 @@
-import { ForbiddenException, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ForbiddenException,
+  NotFoundException,
+} from '@nestjs/common';
 import { CoursesService } from './courses.service';
 
 // Avoid loading the generated Prisma client in unit tests.
@@ -153,6 +157,18 @@ describe('CoursesService', () => {
     await expect(
       service.update(1, { title: 'Baru' }, 8),
     ).rejects.toBeInstanceOf(ForbiddenException);
+    expect(prisma.course.update).not.toHaveBeenCalled();
+  });
+
+  it('rejects an empty course update instead of silently succeeding', async () => {
+    prisma.course.findUnique.mockResolvedValue({ id: 1, authorId: 7 });
+
+    await expect(service.update(1, {}, 7)).rejects.toBeInstanceOf(
+      BadRequestException,
+    );
+    await expect(
+      service.update(1, { title: undefined }, 7),
+    ).rejects.toBeInstanceOf(BadRequestException);
     expect(prisma.course.update).not.toHaveBeenCalled();
   });
 
