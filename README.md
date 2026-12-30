@@ -14,6 +14,7 @@ REST API backend for a simple online learning platform, built with **NestJS**, *
 - [Authentication (JWT)](#authentication-jwt)
 - [Setup & Running](#setup--running)
 - [API Documentation](#api-documentation)
+- [Error Responses](#error-responses)
 - [E2E Testing](#e2e-testing)
 
 ---
@@ -309,7 +310,7 @@ Authorization: Bearer <accessToken>
 |-----------|---------|-------------|
 | `page` | `1` | Page number (minimum `1`) |
 | `limit` | `20` | Items per page (maximum `100`) |
-| `search` | — | Case-insensitive search in title or description (max 200 characters) |
+| `search` | — | Case-insensitive search in title, description, or author name (max 200 characters) |
 | `authorId` | — | Only courses created by this author |
 | `sort` | `newest` | `newest`, `oldest`, or `title` (A–Z) |
 
@@ -346,7 +347,8 @@ Authorization: Bearer <token>
 |-----------|---------|-------------|
 | `page` | `1` | Page number (minimum `1`) |
 | `limit` | `50` | Items per page (maximum `100`) |
-| `search` | — | Case-insensitive title search within the course (max 200 characters) |
+| `search` | — | Case-insensitive title/content search within the course (max 200 characters) |
+| `sort` | `order` | `order` (curriculum order), `newest`, or `title` (A–Z) |
 
 ```http
 GET /lessons/course/1?page=1&limit=10&search=intro
@@ -365,6 +367,9 @@ Authorization: Bearer <token>
 }
 ```
 
+`order` is optional: when omitted, the new lesson is appended after the
+course's current last lesson (the first lesson starts at `0`).
+
 ---
 
 #### Health
@@ -378,9 +383,45 @@ Authorization: Bearer <token>
   "status": "ok",
   "service": "scholarnest-api",
   "timestamp": "2026-12-21T14:19:33.000Z",
-  "uptimeSeconds": 3600
+  "uptimeSeconds": 3600,
+  "environment": "development"
 }
 ```
+
+---
+
+## Error Responses
+
+Errors use NestJS's default JSON shape. `message` is a string for most
+errors, and an array of strings for validation failures:
+
+```json
+{
+  "statusCode": 404,
+  "message": "Course not found",
+  "error": "Not Found"
+}
+```
+
+```json
+{
+  "statusCode": 400,
+  "message": ["title should not be empty"],
+  "error": "Bad Request"
+}
+```
+
+| Status | When it happens | Example `message` |
+|--------|-----------------|-------------------|
+| `400 Bad Request` | DTO validation fails (missing/invalid/unknown fields), a lesson references a course that does not exist, or a `PATCH /courses/:id` body contains no field to update | `Course with id 99 does not exist` |
+| `401 Unauthorized` | Missing/invalid/expired JWT, wrong login credentials, or a token whose payload is malformed | `Invalid credentials` |
+| `403 Forbidden` | Editing or deleting a course/lesson you do not own, or adding a lesson to someone else's course | `You do not have permission to edit this course` |
+| `404 Not Found` | The requested course or lesson id does not exist | `Lesson not found` |
+| `409 Conflict` | Signing up with an email that is already registered | `An account with that email already exists` |
+
+Login failures always return the same `Invalid credentials` message,
+whether the email is unknown or the password is wrong, so the response
+does not reveal which accounts exist.
 
 ---
 
@@ -408,5 +449,5 @@ npm run test:e2e
 > **Note:** E2E tests use the same database as `.env`. Ensure the database is running before executing tests.
 
 <!-- last-updated -->
-_Last updated: 2026-12-21_
+_Last updated: 2026-12-30_
 
