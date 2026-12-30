@@ -17,6 +17,7 @@ describe('LessonsService', () => {
     },
     lesson: {
       create: jest.fn(),
+      aggregate: jest.fn(),
       findMany: jest.fn(),
       findUnique: jest.fn(),
       update: jest.fn(),
@@ -30,8 +31,9 @@ describe('LessonsService', () => {
     jest.clearAllMocks();
   });
 
-  it('creates a lesson when the course exists, defaulting order to 0', async () => {
+  it('creates a lesson when the course exists, first lesson at order 0', async () => {
     prisma.course.findUnique.mockResolvedValue({ id: 3, authorId: 7 });
+    prisma.lesson.aggregate.mockResolvedValue({ _max: { order: null } });
     prisma.lesson.create.mockResolvedValue({ id: 10, title: 'Intro' });
 
     await expect(
@@ -39,6 +41,40 @@ describe('LessonsService', () => {
     ).resolves.toEqual({ id: 10, title: 'Intro' });
     expect(prisma.lesson.create).toHaveBeenCalledWith({
       data: { title: 'Intro', content: 'Halo', order: 0, courseId: 3 },
+    });
+  });
+
+  it('appends a new lesson after the last one when order is omitted', async () => {
+    prisma.course.findUnique.mockResolvedValue({ id: 3, authorId: 7 });
+    prisma.lesson.aggregate.mockResolvedValue({ _max: { order: 3 } });
+    prisma.lesson.create.mockResolvedValue({ id: 11, title: 'Lanjutan' });
+
+    await service.create(
+      { title: 'Lanjutan', content: 'Isi', courseId: 3 },
+      7,
+    );
+
+    expect(prisma.lesson.aggregate).toHaveBeenCalledWith({
+      where: { courseId: 3 },
+      _max: { order: true },
+    });
+    expect(prisma.lesson.create).toHaveBeenCalledWith({
+      data: { title: 'Lanjutan', content: 'Isi', order: 4, courseId: 3 },
+    });
+  });
+
+  it('keeps an explicit order without looking up the last lesson', async () => {
+    prisma.course.findUnique.mockResolvedValue({ id: 3, authorId: 7 });
+    prisma.lesson.create.mockResolvedValue({ id: 12, title: 'Sisipan' });
+
+    await service.create(
+      { title: 'Sisipan', content: 'Isi', courseId: 3, order: 1 },
+      7,
+    );
+
+    expect(prisma.lesson.aggregate).not.toHaveBeenCalled();
+    expect(prisma.lesson.create).toHaveBeenCalledWith({
+      data: { title: 'Sisipan', content: 'Isi', order: 1, courseId: 3 },
     });
   });
 

@@ -31,11 +31,23 @@ export class LessonsService {
       );
     }
 
+    // Without an explicit order, append after the current last lesson
+    // instead of piling every new lesson up at order 0. The first
+    // lesson of a course still starts at 0.
+    let order = dto.order;
+    if (order === undefined) {
+      const last = await this.prisma.lesson.aggregate({
+        where: { courseId: dto.courseId },
+        _max: { order: true },
+      });
+      order = (last._max.order ?? -1) + 1;
+    }
+
     return this.prisma.lesson.create({
       data: {
         title: dto.title,
         content: dto.content,
-        order: dto.order ?? 0,
+        order,
         courseId: dto.courseId,
       },
     });
