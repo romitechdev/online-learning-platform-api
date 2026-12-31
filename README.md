@@ -312,7 +312,7 @@ Authorization: Bearer <accessToken>
 | `limit` | `20` | Items per page (maximum `100`) |
 | `search` | — | Case-insensitive search in title, description, or author name (max 200 characters) |
 | `authorId` | — | Only courses created by this author |
-| `sort` | `newest` | `newest`, `oldest`, or `title` (A–Z) |
+| `sort` | `newest` | `newest`, `oldest`, `title` (A–Z), or `title-desc` (Z–A) |
 
 ```http
 GET /courses?page=1&limit=10&search=nest&authorId=7&sort=title
@@ -348,7 +348,7 @@ Authorization: Bearer <token>
 | `page` | `1` | Page number (minimum `1`) |
 | `limit` | `50` | Items per page (maximum `100`) |
 | `search` | — | Case-insensitive title/content search within the course (max 200 characters) |
-| `sort` | `order` | `order` (curriculum order), `newest`, or `title` (A–Z) |
+| `sort` | `order` | `order` (curriculum order), `newest`, `oldest`, or `title` (A–Z) |
 
 ```http
 GET /lessons/course/1?page=1&limit=10&search=intro
@@ -369,6 +369,10 @@ Authorization: Bearer <token>
 
 `order` is optional: when omitted, the new lesson is appended after the
 course's current last lesson (the first lesson starts at `0`).
+
+Updating a lesson requires at least one of `title`, `content`, or
+`order`; an empty `PATCH /lessons/:id` body is rejected with `400`
+instead of silently succeeding (same rule as `PATCH /courses/:id`).
 
 ---
 

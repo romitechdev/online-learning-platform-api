@@ -34,7 +34,8 @@ Content-Type: application/json
 GET {{baseUrl}}/auth/me
 Authorization: Bearer {{token}}
 
-### Daftar course (publik, pagination + search judul/deskripsi + sorting)
+### Daftar course (publik, pagination + search judul/deskripsi/author + sorting;
+### sort: newest | oldest | title (A-Z) | title-desc (Z-A))
 GET {{baseUrl}}/courses?page=1&limit=10&search=nest&sort=newest
 
 ### Course milik user yang sedang login
@@ -67,7 +68,8 @@ Authorization: Bearer {{token}}
 DELETE {{baseUrl}}/courses/{{courseId}}
 Authorization: Bearer {{token}}
 
-### Daftar lesson dalam satu course (publik, pagination + search + sorting)
+### Daftar lesson dalam satu course (publik, pagination + search + sorting;
+### sort: order | newest | oldest | title (A-Z))
 GET {{baseUrl}}/lessons/course/{{courseId}}?page=1&limit=10&search=intro&sort=order
 
 ### Detail satu lesson (publik)
@@ -85,7 +87,8 @@ Authorization: Bearer {{token}}
   "courseId": {{courseId}}
 }
 
-### Ubah lesson (hanya author course-nya)
+### Ubah lesson (hanya author course-nya; body kosong ditolak 400,
+### kirim minimal satu dari title/content/order)
 PATCH {{baseUrl}}/lessons/{{lessonId}}
 Content-Type: application/json
 Authorization: Bearer {{token}}
