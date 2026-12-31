@@ -74,6 +74,16 @@ describe('CoursesService', () => {
     );
   });
 
+  it('sorts courses by title Z-A when sort=title-desc', async () => {
+    prisma.course.findMany.mockResolvedValue([]);
+
+    await service.findAll({ page: 1, limit: 20, sort: 'title-desc' });
+
+    expect(prisma.course.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({ orderBy: { title: 'desc' } }),
+    );
+  });
+
   it('defaults to newest first when no sort is given', async () => {
     prisma.course.findMany.mockResolvedValue([]);
 

@@ -38,6 +38,13 @@ describe('ListCoursesDto', () => {
     });
   });
 
+  it('accepts sort=title-desc', async () => {
+    const { dto, errors } = await parse({ sort: 'title-desc' });
+
+    expect(errors).toHaveLength(0);
+    expect(dto.sort).toBe('title-desc');
+  });
+
   it.each([
     ['page below 1', { page: '0' }, 'page'],
     ['limit above the maximum', { limit: '101' }, 'limit'],

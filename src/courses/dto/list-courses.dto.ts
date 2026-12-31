@@ -38,8 +38,8 @@ export class ListCoursesDto {
   @Min(1)
   authorId?: number;
 
-  // newest (default) | oldest | title (A-Z)
+  // newest (default) | oldest | title (A-Z) | title-desc (Z-A)
   @IsOptional()
-  @IsIn(['newest', 'oldest', 'title'])
-  sort?: 'newest' | 'oldest' | 'title' = 'newest';
+  @IsIn(['newest', 'oldest', 'title', 'title-desc'])
+  sort?: 'newest' | 'oldest' | 'title' | 'title-desc' = 'newest';
 }

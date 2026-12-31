@@ -34,7 +34,9 @@ export class CoursesService {
         ? { createdAt: 'asc' as const }
         : query.sort === 'title'
           ? { title: 'asc' as const }
-          : { createdAt: 'desc' as const };
+          : query.sort === 'title-desc'
+            ? { title: 'desc' as const }
+            : { createdAt: 'desc' as const };
 
     const where = {
       // Search matches the description and the author's name too, so a
