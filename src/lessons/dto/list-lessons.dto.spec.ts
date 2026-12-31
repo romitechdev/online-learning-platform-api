@@ -43,7 +43,7 @@ describe('ListLessonsDto', () => {
 
     expect(errors.map((error) => error.property)).toContain(property);
   });
-  it.each(['order', 'newest', 'title'])(
+  it.each(['order', 'newest', 'oldest', 'title'])(
     'accepts sort=%s',
     async (sort) => {
       const { dto, errors } = await parse({ sort });

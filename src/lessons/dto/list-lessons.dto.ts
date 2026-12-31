@@ -33,8 +33,8 @@ export class ListLessonsDto {
   @MaxLength(200)
   search?: string;
 
-  // order (default, curriculum order) | newest | title (A-Z)
+  // order (default, curriculum order) | newest | oldest | title (A-Z)
   @IsOptional()
-  @IsIn(['order', 'newest', 'title'])
-  sort?: 'order' | 'newest' | 'title' = 'order';
+  @IsIn(['order', 'newest', 'oldest', 'title'])
+  sort?: 'order' | 'newest' | 'oldest' | 'title' = 'order';
 }

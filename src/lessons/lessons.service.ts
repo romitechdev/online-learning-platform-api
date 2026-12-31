@@ -71,9 +71,11 @@ export class LessonsService {
     const orderBy =
       query.sort === 'newest'
         ? { createdAt: 'desc' as const }
-        : query.sort === 'title'
-          ? { title: 'asc' as const }
-          : { order: 'asc' as const };
+        : query.sort === 'oldest'
+          ? { createdAt: 'asc' as const }
+          : query.sort === 'title'
+            ? { title: 'asc' as const }
+            : { order: 'asc' as const };
 
     return this.prisma.lesson.findMany({
       where: {

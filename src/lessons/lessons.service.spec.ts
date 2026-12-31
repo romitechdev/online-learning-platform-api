@@ -137,6 +137,7 @@ describe('LessonsService', () => {
 
   it.each([
     ['newest', { createdAt: 'desc' }],
+    ['oldest', { createdAt: 'asc' }],
     ['title', { title: 'asc' }],
     ['order', { order: 'asc' }],
   ] as const)('sorts lessons by %s when requested', async (sort, orderBy) => {
