@@ -122,9 +122,20 @@ export class LessonsService {
       );
     }
 
+    // Same rule as PATCH /courses/:id: an empty update must not look
+    // like a saved edit when the client mistyped every field name.
+    const data = Object.fromEntries(
+      Object.entries(dto).filter(([, value]) => value !== undefined),
+    );
+    if (Object.keys(data).length === 0) {
+      throw new BadRequestException(
+        'Provide at least one field to update (title, content, or order)',
+      );
+    }
+
     return this.prisma.lesson.update({
       where: { id },
-      data: dto,
+      data,
     });
   }
 

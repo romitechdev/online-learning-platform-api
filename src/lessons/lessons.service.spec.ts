@@ -172,6 +172,21 @@ describe('LessonsService', () => {
     expect(prisma.lesson.delete).not.toHaveBeenCalled();
   });
 
+  it('rejects an empty lesson update instead of silently succeeding', async () => {
+    prisma.lesson.findUnique.mockResolvedValue({
+      id: 10,
+      course: { authorId: 7 },
+    });
+
+    await expect(service.update(10, {}, 7)).rejects.toBeInstanceOf(
+      BadRequestException,
+    );
+    await expect(
+      service.update(10, { title: undefined }, 7),
+    ).rejects.toBeInstanceOf(BadRequestException);
+    expect(prisma.lesson.update).not.toHaveBeenCalled();
+  });
+
   it('rejects lesson changes from someone who is not the course author', async () => {
     prisma.course.findUnique.mockResolvedValue({ id: 3, authorId: 7 });
     prisma.lesson.findUnique.mockResolvedValue({
