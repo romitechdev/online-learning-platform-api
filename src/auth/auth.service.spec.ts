@@ -122,13 +122,21 @@ describe('AuthService', () => {
     );
   });
 
-  it('rejects login for an unknown email without comparing passwords', async () => {
+  it('rejects login for an unknown email after a dummy password compare', async () => {
     prisma.user.findUnique.mockResolvedValue(null);
+    // Even a compare that somehow matched must not log anyone in.
+    mockedBcrypt.compare.mockResolvedValue(true as never);
 
     await expect(
       service.login({ email: 'nobody@example.com', password: 'secret123' }),
     ).rejects.toBeInstanceOf(UnauthorizedException);
-    expect(mockedBcrypt.compare).not.toHaveBeenCalled();
+    // Timing parity with a wrong-password attempt: bcrypt still runs,
+    // against a dummy hash instead of a real account's.
+    expect(mockedBcrypt.compare).toHaveBeenCalledWith(
+      'secret123',
+      expect.stringMatching(/^\$2b\$10\$/),
+    );
+    expect(jwtService.sign).not.toHaveBeenCalled();
   });
 
   it('rejects login when the password does not match', async () => {

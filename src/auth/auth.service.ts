@@ -62,13 +62,16 @@ export class AuthService {
       where: { email: dto.email },
     });
 
-    if (!user) {
-      throw new UnauthorizedException('Invalid credentials');
-    }
+    // Compare against a dummy hash when the email is unknown, so the
+    // response takes about as long as a wrong-password attempt and
+    // timing does not reveal whether an account exists. The dummy is
+    // a bcrypt hash of a random throwaway string, not a credential.
+    const passwordHash =
+      user?.password ??
+      '$2b$10$rCMGdNOIXl0DmGzHndKC6eznoRNMyfOoTcSmp5TqF4XPIIX2L7LsK';
+    const passwordMatch = await bcrypt.compare(dto.password, passwordHash);
 
-    const passwordMatch = await bcrypt.compare(dto.password, user.password);
-
-    if (!passwordMatch) {
+    if (!user || !passwordMatch) {
       throw new UnauthorizedException('Invalid credentials');
     }
 
