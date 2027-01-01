@@ -191,6 +191,10 @@ Authentication uses **JSON Web Tokens (JWT)** via `@nestjs/passport` and `passpo
 
 All **Create, Update, and Delete** routes require a valid JWT token.
 
+A failed login always returns `401` with `Invalid credentials`, whether
+the email is unknown or the password is wrong, so the response does not
+reveal which accounts exist.
+
 ---
 
 ## Setup & Running
@@ -348,7 +352,7 @@ Authorization: Bearer <token>
 | `page` | `1` | Page number (minimum `1`) |
 | `limit` | `50` | Items per page (maximum `100`) |
 | `search` | — | Case-insensitive title/content search within the course (max 200 characters) |
-| `sort` | `order` | `order` (curriculum order), `newest`, `oldest`, or `title` (A–Z) |
+| `sort` | `order` | `order` (curriculum order), `newest`, `oldest`, `title` (A–Z), or `title-desc` (Z–A) |
 
 ```http
 GET /lessons/course/1?page=1&limit=10&search=intro

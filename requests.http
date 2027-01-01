@@ -69,7 +69,7 @@ DELETE {{baseUrl}}/courses/{{courseId}}
 Authorization: Bearer {{token}}
 
 ### Daftar lesson dalam satu course (publik, pagination + search + sorting;
-### sort: order | newest | oldest | title (A-Z))
+### sort: order | newest | oldest | title (A-Z) | title-desc (Z-A))
 GET {{baseUrl}}/lessons/course/{{courseId}}?page=1&limit=10&search=intro&sort=order
 
 ### Detail satu lesson (publik)
