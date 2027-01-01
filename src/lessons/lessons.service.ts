@@ -75,7 +75,9 @@ export class LessonsService {
           ? { createdAt: 'asc' as const }
           : query.sort === 'title'
             ? { title: 'asc' as const }
-            : { order: 'asc' as const };
+            : query.sort === 'title-desc'
+              ? { title: 'desc' as const }
+              : { order: 'asc' as const };
 
     return this.prisma.lesson.findMany({
       where: {

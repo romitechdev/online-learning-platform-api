@@ -139,6 +139,7 @@ describe('LessonsService', () => {
     ['newest', { createdAt: 'desc' }],
     ['oldest', { createdAt: 'asc' }],
     ['title', { title: 'asc' }],
+    ['title-desc', { title: 'desc' }],
     ['order', { order: 'asc' }],
   ] as const)('sorts lessons by %s when requested', async (sort, orderBy) => {
     prisma.course.findUnique.mockResolvedValue({ id: 3 });
