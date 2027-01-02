@@ -12,6 +12,8 @@ describe('HealthController', () => {
     expect(result.uptimeSeconds).toBeGreaterThanOrEqual(0);
     expect(typeof result.environment).toBe('string');
     expect(result.environment.length).toBeGreaterThan(0);
+    expect(result.nodeVersion).toBe(process.version);
+    expect(result.nodeVersion).toMatch(/^v\d+\.\d+\.\d+$/);
   });
 
   it('reports NODE_ENV as environment when set', () => {
