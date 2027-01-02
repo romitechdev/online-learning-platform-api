@@ -11,6 +11,7 @@ describe('AuthController', () => {
     signup: jest.fn(),
     login: jest.fn(),
     getProfile: jest.fn(),
+    updateProfile: jest.fn(),
   };
   const controller = new AuthController(service as never);
   const req = {
@@ -43,6 +44,16 @@ describe('AuthController', () => {
       accessToken: 'token-login',
     });
     expect(service.login).toHaveBeenCalledWith(dto);
+  });
+
+  it('updateProfile uses the signed-in user id from the token', async () => {
+    service.updateProfile.mockResolvedValue({ id: 7, name: 'Baru' });
+
+    await expect(controller.updateProfile({ name: 'Baru' }, req)).resolves.toEqual({
+      id: 7,
+      name: 'Baru',
+    });
+    expect(service.updateProfile).toHaveBeenCalledWith(7, { name: 'Baru' });
   });
 
   it('getProfile uses the signed-in user id from the token', async () => {

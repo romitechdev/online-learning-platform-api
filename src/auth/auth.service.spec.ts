@@ -19,6 +19,7 @@ describe('AuthService', () => {
     user: {
       findUnique: jest.fn(),
       create: jest.fn(),
+      update: jest.fn(),
     },
   };
   const jwtService = { sign: jest.fn() };
@@ -166,6 +167,35 @@ describe('AuthService', () => {
       where: { id: 3 },
       select: { id: true, email: true, name: true, createdAt: true },
     });
+  });
+
+  it('updates the display name and returns the profile without password', async () => {
+    const profile = {
+      id: 3,
+      email: 'romi@example.com',
+      name: 'Romi Baru',
+      createdAt: new Date('2026-12-01T00:00:00.000Z'),
+    };
+    prisma.user.update.mockResolvedValue(profile);
+
+    await expect(
+      service.updateProfile(3, { name: 'Romi Baru' }),
+    ).resolves.toEqual(profile);
+    expect(prisma.user.update).toHaveBeenCalledWith({
+      where: { id: 3 },
+      data: { name: 'Romi Baru' },
+      select: { id: true, email: true, name: true, createdAt: true },
+    });
+  });
+
+  it('rejects a profile update when the account no longer exists', async () => {
+    prisma.user.update.mockRejectedValue(
+      Object.assign(new Error('Record not found'), { code: 'P2025' }),
+    );
+
+    await expect(
+      service.updateProfile(99, { name: 'Baru' }),
+    ).rejects.toBeInstanceOf(UnauthorizedException);
   });
 
   it('rejects a profile request when the account no longer exists', async () => {

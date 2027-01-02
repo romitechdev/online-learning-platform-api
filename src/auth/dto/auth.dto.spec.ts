@@ -3,6 +3,7 @@ import { plainToInstance } from 'class-transformer';
 import { validate } from 'class-validator';
 import { LoginDto } from './login.dto';
 import { SignupDto } from './signup.dto';
+import { UpdateProfileDto } from './update-profile.dto';
 
 async function parseSignup(body: Record<string, unknown>) {
   const dto = plainToInstance(SignupDto, body);
@@ -84,5 +85,26 @@ describe('LoginDto', () => {
     const { errors } = await parseLogin(body);
 
     expect(errors.map((error) => error.property)).toContain(property);
+  });
+});
+
+describe('UpdateProfileDto', () => {
+  it('trims the new display name', async () => {
+    const dto = plainToInstance(UpdateProfileDto, { name: '  Romi Baru  ' });
+    const errors = await validate(dto);
+
+    expect(errors).toHaveLength(0);
+    expect(dto.name).toBe('Romi Baru');
+  });
+
+  it.each([
+    ['a name that is only spaces', { name: '   ' }],
+    ['a name longer than 100 characters', { name: 'a'.repeat(101) }],
+    ['a missing name', {}],
+  ])('rejects %s', async (_label, body) => {
+    const dto = plainToInstance(UpdateProfileDto, body);
+    const errors = await validate(dto);
+
+    expect(errors.map((error) => error.property)).toContain('name');
   });
 });

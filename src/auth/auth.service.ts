@@ -8,6 +8,7 @@ import * as bcrypt from 'bcrypt';
 import { PrismaService } from '../prisma/prisma.service';
 import { SignupDto } from './dto/signup.dto';
 import { LoginDto } from './dto/login.dto';
+import { UpdateProfileDto } from './dto/update-profile.dto';
 
 @Injectable()
 export class AuthService {
@@ -93,6 +94,29 @@ export class AuthService {
     }
 
     return user;
+  }
+
+  async updateProfile(userId: number, dto: UpdateProfileDto) {
+    try {
+      return await this.prisma.user.update({
+        where: { id: userId },
+        data: { name: dto.name },
+        // Same shape as getProfile: never expose the password hash.
+        select: { id: true, email: true, name: true, createdAt: true },
+      });
+    } catch (error) {
+      // A still-valid token can outlive its account; Prisma reports
+      // the missing row as P2025, which is a 401 here, not a 500.
+      if (
+        typeof error === 'object' &&
+        error !== null &&
+        'code' in error &&
+        (error as { code?: unknown }).code === 'P2025'
+      ) {
+        throw new UnauthorizedException('Invalid credentials');
+      }
+      throw error;
+    }
   }
 
   private signToken(userId: number, email: string) {
