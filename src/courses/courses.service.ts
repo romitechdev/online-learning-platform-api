@@ -61,6 +61,13 @@ export class CoursesService {
           }
         : {}),
       ...(query.authorId ? { authorId: query.authorId } : {}),
+      ...(query.hasLessons !== undefined
+        ? {
+            lessons: query.hasLessons
+              ? { some: {} }
+              : { none: {} },
+          }
+        : {}),
     };
 
     return this.prisma.course.findMany({

@@ -117,6 +117,19 @@ describe('CoursesService', () => {
     );
   });
 
+  it.each([
+    [true, { some: {} }],
+    [false, { none: {} }],
+  ])('filters courses by hasLessons=%s', async (hasLessons, lessons) => {
+    prisma.course.findMany.mockResolvedValue([]);
+
+    await service.findAll({ page: 1, limit: 20, hasLessons });
+
+    expect(prisma.course.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { lessons } }),
+    );
+  });
+
   it('includes the lesson count when listing courses', async () => {
     prisma.course.findMany.mockResolvedValue([
       { id: 5, _count: { lessons: 3 } },
