@@ -262,6 +262,7 @@ Ready-to-send examples for every endpoint live in [`requests.http`](requests.htt
 | POST | `/auth/signup` | — | Register a new account, returns JWT |
 | POST | `/auth/login` | — | Login, returns JWT |
 | GET | `/auth/me` | ✅ JWT | Get the logged-in user's profile (no password) |
+| PATCH | `/auth/me` | ✅ JWT | Update the logged-in user's display name |
 
 **Signup request example:**
 ```json
@@ -295,6 +296,19 @@ Authorization: Bearer <accessToken>
 }
 ```
 
+**Update display name example** (only `name` is editable; email is the
+login identity, so it is not accepted here):
+
+```http
+PATCH /auth/me
+Authorization: Bearer <token>
+Content-Type: application/json
+
+{ "name": "New Display Name" }
+```
+
+Returns the updated profile in the same shape as `GET /auth/me`.
+
 ---
 
 #### Courses
@@ -316,10 +330,11 @@ Authorization: Bearer <accessToken>
 | `limit` | `20` | Items per page (maximum `100`) |
 | `search` | — | Case-insensitive search in title, description, or author name (max 200 characters) |
 | `authorId` | — | Only courses created by this author |
+| `hasLessons` | — | `true` for courses that already have lessons, `false` for empty drafts |
 | `sort` | `newest` | `newest`, `oldest`, `title` (A–Z), or `title-desc` (Z–A) |
 
 ```http
-GET /courses?page=1&limit=10&search=nest&authorId=7&sort=title
+GET /courses?page=1&limit=10&search=nest&authorId=7&hasLessons=true&sort=title
 ```
 
 **Create course request example:**
@@ -341,6 +356,7 @@ Authorization: Bearer <token>
 |--------|----------|------|-------------|
 | GET | `/lessons/course/:courseId` | — | List lessons in a course (paginated, searchable) |
 | GET | `/lessons/:id` | — | Get a single lesson details |
+| GET | `/lessons/:id/next` | — | Get the next lesson in the same course (`null` when this is the last one) |
 | POST | `/lessons` | ✅ JWT | Add a lesson to a course |
 | PATCH | `/lessons/:id` | ✅ JWT | Update a lesson |
 | DELETE | `/lessons/:id` | ✅ JWT | Delete a lesson |
@@ -374,6 +390,11 @@ Authorization: Bearer <token>
 `order` is optional: when omitted, the new lesson is appended after the
 course's current last lesson (the first lesson starts at `0`).
 
+`GET /lessons/:id/next` follows the curriculum `order` (id breaks
+ties), so a client can offer a "next lesson" button without loading
+the whole course. It returns `null` for the last lesson and `404`
+when the lesson itself does not exist.
+
 Updating a lesson requires at least one of `title`, `content`, or
 `order`; an empty `PATCH /lessons/:id` body is rejected with `400`
 instead of silently succeeding (same rule as `PATCH /courses/:id`).
@@ -384,7 +405,7 @@ instead of silently succeeding (same rule as `PATCH /courses/:id`).
 
 | Method | Endpoint | Auth | Description |
 |--------|----------|------|-------------|
-| GET | `/health` | — | Service status, timestamp, uptime in seconds, and environment |
+| GET | `/health` | — | Service status, timestamp, uptime in seconds, environment, and Node version |
 
 ```json
 {
@@ -392,7 +413,8 @@ instead of silently succeeding (same rule as `PATCH /courses/:id`).
   "service": "scholarnest-api",
   "timestamp": "2026-12-21T14:19:33.000Z",
   "uptimeSeconds": 3600,
-  "environment": "development"
+  "environment": "development",
+  "nodeVersion": "v22.0.0"
 }
 ```
 

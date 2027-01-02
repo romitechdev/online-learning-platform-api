@@ -34,9 +34,19 @@ Content-Type: application/json
 GET {{baseUrl}}/auth/me
 Authorization: Bearer {{token}}
 
+### Ubah nama profil user yang sedang login (hanya name yang bisa diubah)
+PATCH {{baseUrl}}/auth/me
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "name": "New Display Name"
+}
+
 ### Daftar course (publik, pagination + search judul/deskripsi/author + sorting;
-### sort: newest | oldest | title (A-Z) | title-desc (Z-A))
-GET {{baseUrl}}/courses?page=1&limit=10&search=nest&sort=newest
+### sort: newest | oldest | title (A-Z) | title-desc (Z-A);
+### hasLessons=true hanya course yang sudah ada lesson-nya, false yang masih kosong)
+GET {{baseUrl}}/courses?page=1&limit=10&search=nest&hasLessons=true&sort=newest
 
 ### Course milik user yang sedang login
 GET {{baseUrl}}/courses/mine?page=1&limit=10&search=nest&sort=newest
@@ -74,6 +84,9 @@ GET {{baseUrl}}/lessons/course/{{courseId}}?page=1&limit=10&search=intro&sort=or
 
 ### Detail satu lesson (publik)
 GET {{baseUrl}}/lessons/{{lessonId}}
+
+### Lesson berikutnya dalam course yang sama (null kalau ini lesson terakhir)
+GET {{baseUrl}}/lessons/{{lessonId}}/next
 
 ### Tambah lesson ke course milik sendiri (order maksimal 10000)
 POST {{baseUrl}}/lessons
