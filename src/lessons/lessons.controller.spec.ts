@@ -11,6 +11,7 @@ describe('LessonsController', () => {
     create: jest.fn(),
     findByCourse: jest.fn(),
     findOne: jest.fn(),
+    findNext: jest.fn(),
     update: jest.fn(),
     remove: jest.fn(),
   };
@@ -44,6 +45,13 @@ describe('LessonsController', () => {
       page: 1,
       limit: 50,
     });
+  });
+
+  it('forwards the lesson id on findNext', async () => {
+    service.findNext.mockResolvedValue({ id: 2 });
+
+    await expect(controller.findNext(1)).resolves.toEqual({ id: 2 });
+    expect(service.findNext).toHaveBeenCalledWith(1);
   });
 
   it('passes id, dto, and requester id on update', async () => {

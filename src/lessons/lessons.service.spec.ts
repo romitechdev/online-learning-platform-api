@@ -20,6 +20,7 @@ describe('LessonsService', () => {
       aggregate: jest.fn(),
       findMany: jest.fn(),
       findUnique: jest.fn(),
+      findFirst: jest.fn(),
       update: jest.fn(),
       delete: jest.fn(),
     },
@@ -150,6 +151,44 @@ describe('LessonsService', () => {
     expect(prisma.lesson.findMany).toHaveBeenCalledWith(
       expect.objectContaining({ orderBy }),
     );
+  });
+
+  it('findNext returns the following lesson in the same course', async () => {
+    prisma.lesson.findUnique.mockResolvedValue({
+      id: 10,
+      courseId: 3,
+      order: 1,
+    });
+    prisma.lesson.findFirst.mockResolvedValue({ id: 11, order: 2 });
+
+    await expect(service.findNext(10)).resolves.toEqual({ id: 11, order: 2 });
+    expect(prisma.lesson.findFirst).toHaveBeenCalledWith({
+      where: {
+        courseId: 3,
+        OR: [{ order: { gt: 1 } }, { order: 1, id: { gt: 10 } }],
+      },
+      orderBy: [{ order: 'asc' }, { id: 'asc' }],
+    });
+  });
+
+  it('findNext returns null for the last lesson of a course', async () => {
+    prisma.lesson.findUnique.mockResolvedValue({
+      id: 11,
+      courseId: 3,
+      order: 2,
+    });
+    prisma.lesson.findFirst.mockResolvedValue(null);
+
+    await expect(service.findNext(11)).resolves.toBeNull();
+  });
+
+  it('findNext throws NotFoundException for a missing lesson', async () => {
+    prisma.lesson.findUnique.mockResolvedValue(null);
+
+    await expect(service.findNext(99)).rejects.toBeInstanceOf(
+      NotFoundException,
+    );
+    expect(prisma.lesson.findFirst).not.toHaveBeenCalled();
   });
 
   it('throws NotFoundException when listing lessons of a missing course', async () => {

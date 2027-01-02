@@ -104,6 +104,29 @@ export class LessonsService {
     });
   }
 
+  /**
+   * The lesson after this one in the same course (curriculum order,
+   * id as tie-breaker for equal orders), or null when this is the
+   * last lesson, so a client can render a "next lesson" button
+   * without downloading the whole course outline.
+   */
+  async findNext(id: number) {
+    const lesson = await this.prisma.lesson.findUnique({ where: { id } });
+
+    if (!lesson) throw new NotFoundException('Lesson not found');
+
+    return this.prisma.lesson.findFirst({
+      where: {
+        courseId: lesson.courseId,
+        OR: [
+          { order: { gt: lesson.order } },
+          { order: lesson.order, id: { gt: id } },
+        ],
+      },
+      orderBy: [{ order: 'asc' }, { id: 'asc' }],
+    });
+  }
+
   async findOne(id: number) {
     const lesson = await this.prisma.lesson.findUnique({ where: { id } });
 

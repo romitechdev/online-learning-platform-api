@@ -38,6 +38,11 @@ export class LessonsController {
     return this.lessonsService.findByCourse(courseId, query);
   }
 
+  @Get(':id/next')
+  findNext(@Param('id', ParseIntPipe) id: number) {
+    return this.lessonsService.findNext(id);
+  }
+
   @Get(':id')
   findOne(@Param('id', ParseIntPipe) id: number) {
     return this.lessonsService.findOne(id);
